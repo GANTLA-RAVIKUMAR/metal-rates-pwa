@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Indicative live gold, silver and platinum spot prices in Indian rupees.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Metal Rates">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>Metal Rates</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101114;--panel:#191b20;--line:#2b2e35;--muted:#9297a2;--text:#f4f5f7;--accent:#d9b56d;--green:#9cdaa9;--red:#e6a3a3}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    main{width:min(100% - 32px,520px);margin:0 auto;padding:28px 0 42px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+    .brand{font-size:13px;letter-spacing:.18em;font-weight:750;color:#e8e9ec}
+    .status{display:flex;align-items:center;gap:7px;color:var(--green);font-size:11px;font-weight:700;letter-spacing:.06em}
+    .dot{width:7px;height:7px;background:#65c982;border-radius:50%;box-shadow:0 0 10px #65c98270}
+    .status.offline{color:var(--red)}.status.offline .dot{background:#d66b6b;box-shadow:none}
+    h1{font-size:32px;letter-spacing:-.045em;margin:0 0 7px;font-weight:720}
+    .sub{color:var(--muted);font-size:13px;margin:0 0 25px}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;background:#202228;border:1px solid var(--line);border-radius:13px;gap:4px;margin-bottom:18px}
+    .tab{border:0;background:transparent;color:#aeb2bc;padding:11px 5px;border-radius:9px;font-size:14px;font-weight:650;cursor:pointer}
+    .tab[aria-selected=true]{background:#e9e9e7;color:#17181b;box-shadow:0 1px 3px #0005}
+    .tab:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .cards{display:grid;gap:11px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;display:flex;align-items:center;justify-content:space-between;min-height:104px}
+    .left{display:flex;align-items:center;gap:13px}.symbol{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#161719;font-weight:800;font-size:15px}
+    .gold{background:#d8b46c}.silver{background:#b9c0c9}.platinum{background:#b0a9c5}
+    .name{font-size:16px;font-weight:650}.metal-sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .price{text-align:right;font-size:21px;font-weight:720;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+    .price small{display:block;font-size:11px;color:var(--muted);font-weight:450;letter-spacing:0;margin-top:3px}
+    .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;margin:17px 2px 0;gap:12px}
+    .actions{display:flex;align-items:center;gap:8px;margin-top:24px}
+    button.refresh{border:1px solid #41444c;background:#252830;color:#f4f5f7;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:650;cursor:pointer}
+    button.refresh:disabled{opacity:.55;cursor:wait}
+    button.install{border:1px solid #6b5b3c;background:#332b1e;color:#f4e5c5;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:650;cursor:pointer;display:none}
+    .note{font-size:11px;color:#9297a2;line-height:1.55;margin-top:18px}
+    .error{color:var(--red)}.foot{border-top:1px solid var(--line);margin-top:27px;padding-top:17px;color:#6f7580;font-size:10px;line-height:1.55}
+    @media(min-width:560px){main{padding-top:48px}.card{padding:20px}.price{font-size:24px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">METAL / DAILY</div>
+    <div class="status" id="status"><span class="dot"></span><span id="liveLabel">CONNECTING</span></div>
+  </header>
+  <h1>Precious metals</h1>
+  <p class="sub">Indicative spot prices · Indian rupees (₹)</p>
+  <div class="tabs" role="tablist" aria-label="Weight">
+    <button class="tab" role="tab" data-weight="1" aria-selected="true">1 Gram</button>
+    <button class="tab" role="tab" data-weight="10" aria-selected="false">10 Grams</button>
+    <button class="tab" role="tab" data-weight="1000" aria-selected="false">1 KG</button>
+  </div>
+  <section class="cards" aria-live="polite">
+    <div class="card"><div class="left"><div class="symbol gold">Au</div><div><div class="name">Gold</div><div class="metal-sub">24K · spot estimate</div></div></div><div class="price" id="gold">—<small>₹ INR</small></div></div>
+    <div class="card"><div class="left"><div class="symbol silver">Ag</div><div><div class="name">Silver</div><div class="metal-sub">Spot estimate</div></div></div><div class="price" id="silver">—<small>₹ INR</small></div></div>
+    <div class="card"><div class="left"><div class="symbol platinum">Pt</div><div><div class="name">Platinum</div><div class="metal-sub">Spot estimate</div></div></div><div class="price" id="platinum">—<small>₹ INR</small></div></div>
+  </section>
+  <div class="meta"><span id="updated">Waiting for market data…</span><span id="unitLabel">Per 1 gram</span></div>
+  <div class="actions">
+    <button class="refresh" id="refresh" type="button">↻ Refresh rates</button>
+    <button class="install" id="install" type="button">Install app</button>
+  </div>
+  <p class="note" id="message">Fetching spot prices and USD/INR exchange rate. Rates are indicative and exclude GST, making charges, local premiums and dealer margins.</p>
+  <div class="foot">Data sources: Gold-API spot quotes and open.er-api USD exchange rates. Not a trading quote or jewellery selling price. Refreshes automatically every 15 minutes while the app is open. Offline mode shows the last successfully saved rates.</div>
+</main>
+<script src="./app.js" defer></script>
+</body>
+</html>
